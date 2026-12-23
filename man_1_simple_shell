@@ -15,7 +15,7 @@ In
 (when the input comes from a terminal),
 .B hsh
 displays the prompt
-.B ($)
+.B $
 and waits for the user to type a command. A command line always ends with a
 new line. The prompt is displayed again each time a command has been executed.
 .PP
@@ -26,8 +26,8 @@ In
 does not display the prompt. It reads each line from the input, runs it, and
 exits when the input ends.
 .PP
-The first word of a command line is the command. The words that follow it
-are passed to the command as arguments.
+The first word of a command line is the command. The words that follow it,
+separated by spaces, are passed to the command as arguments.
 .SS Finding the command
 If the command contains a slash, such as
 .BR /bin/ls ,
@@ -58,31 +58,36 @@ exits.
 .SH BUILT-IN COMMANDS
 .TP
 .B exit
-Exits the shell. It does not take any argument.
+Exits the shell with the exit status of the last command that was executed.
+It does not take any argument.
 .TP
 .B env
 Prints the current environment, one variable per line.
+.SH EXIT STATUS
+.B hsh
+returns the exit status of the last command it executed.
+If a command cannot be found, the status is 127.
 .SH EXAMPLES
 Interactive mode:
 .PP
 .nf
-$ ./hsh
-($) /bin/ls
+julien@ubuntu:~$ ./hsh
+$ /bin/ls
 hsh main.c shell.c
-($) ls
+$ ls
 hsh main.c shell.c
-($) env
+$ env
 USER=julien
 HOME=/home/julien
 PATH=/usr/local/bin:/usr/bin:/bin
-($) exit
-$
+$ exit
+julien@ubuntu:~$
 .fi
 .PP
 Non-interactive mode:
 .PP
 .nf
-$ echo "/bin/ls" | ./hsh
+julien@ubuntu:~$ echo "/bin/ls" | ./hsh
 hsh main.c shell.c
 .fi
 .SH SEE ALSO
