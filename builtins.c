@@ -22,20 +22,22 @@ void print_env(void)
  * handle_builtin - Handles built-in commands.
  * @line: The input line.
  * @args: The arguments array.
+ * @status: A pointer to the status variable.
  *
  * Return: 1 if a built-in command was handled, 0 otherwise.
  */
-int handle_builtin(char *line, char **args)
+int handle_builtin(char *line, char **args, int *status)
 {
 	if (strcmp(args[0], "exit") == 0)
 	{
 		free_args(args);
 		free(line);
-		exit(0);
+		exit(*status);
 	}
 	else if (strcmp(args[0], "env") == 0)
 	{
 		print_env();
+		*status = 0;
 		return (1);
 	}
 	return (0);

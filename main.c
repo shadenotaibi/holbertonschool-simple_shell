@@ -7,7 +7,7 @@
  * @count: The count of commands executed.
  * @status: The exit status of the last executed command.
  * Return: The exit status of the last executed command.
-*/
+ */
 int run_line(char *line, char *prog_name, int count, int status)
 {
 	char **args;
@@ -20,7 +20,7 @@ int run_line(char *line, char *prog_name, int count, int status)
 		return (status);
 	}
 
-	if (handle_builtin(line, args) == 1)
+	if (handle_builtin(line, args, &status) == 1)
 	{
 		free_args(args);
 		return (status);
