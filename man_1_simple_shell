@@ -1,0 +1,94 @@
+.TH HSH 1 "December 2026" "hsh 1.0" "Simple Shell Manual"
+.SH NAME
+hsh \- a simple UNIX command line interpreter
+.SH SYNOPSIS
+.B ./hsh
+.br
+.B echo "command" | ./hsh
+.SH DESCRIPTION
+.B hsh
+is a simple UNIX command interpreter written in C. It reads a command line,
+runs the command, and then waits for the next one.
+.PP
+In
+.I interactive mode
+(when the input comes from a terminal),
+.B hsh
+displays the prompt
+.B ($)
+and waits for the user to type a command. A command line always ends with a
+new line. The prompt is displayed again each time a command has been executed.
+.PP
+In
+.I non-interactive mode
+(when the input comes from a file or a pipe),
+.B hsh
+does not display the prompt. It reads each line from the input, runs it, and
+exits when the input ends.
+.PP
+The first word of a command line is the command. The words that follow it
+are passed to the command as arguments.
+.SS Finding the command
+If the command contains a slash, such as
+.BR /bin/ls ,
+it is used as the path of the program.
+.PP
+If the command does not contain a slash, such as
+.BR ls ,
+.B hsh
+looks for it in each directory listed in the
+.B PATH
+environment variable, in order, and runs the first executable it finds.
+.PP
+If the command cannot be found, no new process is created. An error message
+is printed and the prompt is displayed again:
+.PP
+.nf
+./hsh: 1: qwerty: not found
+.fi
+.PP
+The name at the start of the message is the name used to run
+.BR hsh ,
+and the number is the line number of the command.
+.SS End of file
+When the end of the input is reached, for example when the user presses
+.BR Ctrl+D ,
+.B hsh
+exits.
+.SH BUILT-IN COMMANDS
+.TP
+.B exit
+Exits the shell. It does not take any argument.
+.TP
+.B env
+Prints the current environment, one variable per line.
+.SH EXAMPLES
+Interactive mode:
+.PP
+.nf
+$ ./hsh
+($) /bin/ls
+hsh main.c shell.c
+($) ls
+hsh main.c shell.c
+($) env
+USER=julien
+HOME=/home/julien
+PATH=/usr/local/bin:/usr/bin:/bin
+($) exit
+$
+.fi
+.PP
+Non-interactive mode:
+.PP
+.nf
+$ echo "/bin/ls" | ./hsh
+hsh main.c shell.c
+.fi
+.SH SEE ALSO
+.BR sh (1)
+.SH BUGS
+Semicolons, pipes, redirections, and special characters such as quotes,
+backslash, and the wildcard character are not handled.
+.SH AUTHORS
+Shaden and Noura
