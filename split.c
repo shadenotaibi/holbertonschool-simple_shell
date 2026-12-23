@@ -12,3 +12,45 @@ void free_args(char **args)
 
 	free(args);
 }
+
+/**
+ * split_line - Splits a line into an array of strings (tokens).
+ *
+ * @line: The line to split.
+ *
+ * Return: A pointer to the array of strings (tokens).
+ */
+char **split_line(char *line)
+{
+	int i = 0;
+	int count = 0;
+	char **args;
+	char *token;
+
+	while (line[i] != '\0')
+	{
+		if (line[i] != ' ' && (i == 0 || line[i - 1] == ' '))
+			count++;
+
+		i++;
+	}
+
+	args = malloc(sizeof(char *) * (count + 1));
+	if (args == NULL)
+		return (NULL);
+
+	i = 0;
+
+	token = strtok(line, " ");
+
+	while (token != NULL)
+	{
+		args[i] = token;
+		i++;
+		token = strtok(NULL, " ");
+	}
+
+	args[i] = NULL;
+
+	return (args);
+}
