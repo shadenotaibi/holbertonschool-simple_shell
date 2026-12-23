@@ -29,10 +29,39 @@ char *_getenv(const char *name)
  */
 char *find_path(char *cmd)
 {
+	char *path_env = _getenv("PATH");
+	char *path_copy, *token;
+
 	if (strchr(cmd, '/') != NULL)
 	{
 		if (access(cmd, X_OK) == 0)
 			return (strdup(cmd));
+		return (NULL);
 	}
+	if (path_env == NULL)
+		return (NULL);
+	path_copy = strdup(path_env);
+	if (path_copy == NULL)
+		return (NULL);
+	token = strtok(path_copy, ":");
+	while (token != NULL)
+	{
+		char *full_path = malloc(strlen(token) + strlen(cmd) + 2);
+
+		if (full_path == NULL)
+		{
+			free(path_copy);
+			return (NULL);
+		}
+		sprintf(full_path, "%s/%s", token, cmd);
+		if (access(full_path, X_OK) == 0)
+		{
+			free(path_copy);
+			return (full_path);
+		}
+		free(full_path);
+		token = strtok(NULL, ":");
+	}
+	free(path_copy);
 	return (NULL);
 }
