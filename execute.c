@@ -11,8 +11,11 @@ int execute_cmd(char **args, char *prog_name, int count)
 {
 	pid_t pid;
 	int status;
+	char *cmd_path;
 
-	if (access(args[0], X_OK) == -1)
+	cmd_path = find_path(args[0]);
+
+	if (cmd_path == NULL)
 	{
 		print_not_found(prog_name, count, args[0]);
 		return (127);
@@ -23,12 +26,13 @@ int execute_cmd(char **args, char *prog_name, int count)
 	if (pid == -1)
 	{
 		perror(prog_name);
+		free(cmd_path);
 		return (1);
 	}
 
 	if (pid == 0)
 	{
-		if (execve(args[0], args, environ) == -1)
+		if (execve(cmd_path, args, environ) == -1)
 		{
 			perror(prog_name);
 			exit(1);
@@ -37,6 +41,7 @@ int execute_cmd(char **args, char *prog_name, int count)
 	else
 	{
 		wait(&status);
+		free(cmd_path);
 		return (WEXITSTATUS(status));
 	}
 

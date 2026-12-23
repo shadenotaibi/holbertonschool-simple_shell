@@ -46,6 +46,12 @@ int main(int argc, char **argv)
 			continue;
 		}
 
+		if (handle_builtin(line, args) == 1)
+		{
+			free_args(args);
+			continue;
+		}
+
 		status = execute_cmd(args, argv[0], count);
 
 		free_args(args);
