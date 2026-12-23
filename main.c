@@ -1,6 +1,39 @@
 #include "shell.h"
 
 /**
+ * run_line - processes a line and runs the command or built-in
+ * @line: The input line to process.
+ * @prog_name: The name of the program.
+ * @count: The count of commands executed.
+ * @status: The exit status of the last executed command.
+ * Return: The exit status of the last executed command.
+*/
+int run_line(char *line, char *prog_name, int count, int status)
+{
+	char **args;
+
+	args = split_line(line);
+
+	if (args == NULL || args[0] == NULL)
+	{
+		free_args(args);
+		return (status);
+	}
+
+	if (handle_builtin(line, args) == 1)
+	{
+		free_args(args);
+		return (status);
+	}
+
+	status = execute_cmd(args, prog_name, count);
+
+	free_args(args);
+
+	return (status);
+}
+
+/**
  * main - entry point of the simple shell
  * @argc: argument count
  * @argv: argument vector
@@ -12,7 +45,6 @@ int main(int argc, char **argv)
 	size_t len = 0;
 	ssize_t read;
 	int count = 0;
-	char **args;
 	int status = 0;
 
 	(void)argc; /* Unused parameter */
@@ -38,23 +70,7 @@ int main(int argc, char **argv)
 		if (line[0] == '\0')
 			continue;
 
-		args = split_line(line);
-
-		if (args == NULL || args[0] == NULL)
-		{
-			free_args(args);
-			continue;
-		}
-
-		if (handle_builtin(line, args) == 1)
-		{
-			free_args(args);
-			continue;
-		}
-
-		status = execute_cmd(args, argv[0], count);
-
-		free_args(args);
+		status = run_line(line, argv[0], count, status);
 	}
 
 	free(line);

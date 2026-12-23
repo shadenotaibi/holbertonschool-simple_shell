@@ -19,5 +19,6 @@ void print_env(void);
 void exit_shell(char *line, char **args);
 int handle_builtin(char *line, char **args);
 char *find_path(char *cmd);
+int run_line(char *line, char *prog_name, int count, int status);
 
 #endif
