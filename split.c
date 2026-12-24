@@ -29,7 +29,8 @@ char **split_line(char *line)
 
 	while (line[i] != '\0')
 	{
-		if (line[i] != ' ' && (i == 0 || line[i - 1] == ' '))
+		if (line[i] != ' ' && line[i] != '\t' &&
+		    (i == 0 || line[i - 1] == ' ' || line[i - 1] == '\t'))
 			count++;
 
 		i++;
@@ -41,13 +42,13 @@ char **split_line(char *line)
 
 	i = 0;
 
-	token = strtok(line, " ");
+	token = strtok(line, " \t\n");
 
 	while (token != NULL)
 	{
 		args[i] = token;
 		i++;
-		token = strtok(NULL, " ");
+		token = strtok(NULL, " \t\n");
 	}
 
 	args[i] = NULL;
