@@ -19,7 +19,7 @@ Run the shell and type commands at the prompt:
 ```
 $ ./hsh
 $ /bin/ls
-AUTHORS  README.md  builtins.c  execute.c  main.c  path.c  shell.h  split.c
+AUTHORS  README.md  builtins.c  execute.c  getline.c  main.c  path.c  shell.h  split.c
 $ ls -l /tmp
 total 0
 $ exit
@@ -32,7 +32,7 @@ Pipe commands into the shell. No prompt is printed:
 
 ```
 $ echo "/bin/ls" | ./hsh
-AUTHORS  README.md  builtins.c  execute.c  main.c  path.c  shell.h  split.c
+AUTHORS  README.md  builtins.c  execute.c  getline.c  main.c  path.c  shell.h  split.c
 $ cat commands.txt | ./hsh
 ```
 
@@ -43,6 +43,7 @@ $ cat commands.txt | ./hsh
 - Handles commands with arguments (`ls -l /tmp`)
 - Does not call `fork` if the command does not exist
 - Handles the end of file condition (`Ctrl+D`)
+- Uses its own `_getline` function, which reads 1024 bytes at a time to limit calls to `read`
 - Skips empty lines and lines that contain only spaces
 - Built-in commands:
   - `exit`: exits the shell
@@ -65,7 +66,8 @@ $ echo $?
 | File | Description |
 |------|-------------|
 | `shell.h` | Header file: includes, `environ` and all function prototypes |
-| `main.c` | Main loop: prompt, reading input with `getline`, counting lines, calling the other parts |
+| `main.c` | Main loop: prompt, reading input with `_getline`, counting lines, calling the other parts |
+| `getline.c` | `_getline` reads one line using a static buffer, `grow_line` doubles the line buffer when it is full |
 | `split.c` | `split_line` splits a line into words, `free_args` frees the array |
 | `execute.c` | `execute_cmd` finds the command, forks and runs it with `execve`; `print_not_found` prints the error message |
 | `path.c` | `_getenv` reads an environment variable, `find_path` searches the `PATH` for a command |
@@ -76,7 +78,7 @@ $ echo $?
 ## How it works
 
 1. Print the prompt (only in interactive mode)
-2. Read a line with `getline` (exit on `Ctrl+D`)
+2. Read a line with `_getline` (exit on `Ctrl+D`)
 3. Split the line into words with `strtok`
 4. If the command is a built-in (`exit`, `env`), run it directly
 5. Otherwise, search for the command in the `PATH`
