@@ -54,7 +54,7 @@ int main(int argc, char **argv)
 		if (isatty(STDIN_FILENO))
 			write(STDOUT_FILENO, "$ ", 2);
 
-		read = _getline(&line, &len, stdin);
+		read = _getline(&line, &len, STDIN_FILENO);
 
 		if (read == -1)
 		{
